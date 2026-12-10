@@ -46,7 +46,8 @@ export async function handle(req, env, opts = {}) {
   const repo = opts.repo || repoD1(env.DB);
   const url = new URL(req.url);
   const p = url.pathname;
-  const c = { req, env, url, repo, now, fetch: fetchFn };
+  // Dibalut supaya c.fetch() tidak memanggil fetch global dengan `this` = c (runtime Workers: "Illegal invocation").
+  const c = { req, env, url, repo, now, fetch: (u, init) => fetchFn(u, init) };
 
   if (p === '/api/konfig' && req.method === 'GET') return json({ googleClientId: env.GOOGLE_CLIENT_ID || '' });
 

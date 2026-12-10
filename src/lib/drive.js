@@ -26,7 +26,8 @@ export function urlKebenaran(c, state) {
 }
 
 async function panggil(c, url, init) {
-  try { return await c.fetch(url, init); } catch { throw new RalatDrive('drive-gagal'); }
+  try { return await c.fetch(url, init); }
+  catch (e) { console.error('permintaan ke Google gagal', e?.message); throw new RalatDrive('drive-gagal'); }
 }
 
 async function mintaToken(c, isi) {

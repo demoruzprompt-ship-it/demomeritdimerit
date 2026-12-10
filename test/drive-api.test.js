@@ -190,3 +190,17 @@ test('had 30 upload setiap 10 minit setiap pengguna', async () => {
   }
   assert.equal(ralat.s, 429);
 });
+
+// Runtime Workers melontar "Illegal invocation" jika fetch global dipanggil sebagai kaedah objek (cth. c.fetch()).
+test('fetch dipanggil tanpa `this`, seperti yang diwajibkan runtime Workers', async () => {
+  const { repo, g, mula, hantar } = await sedia();
+  const state = (await mula()).searchParams.get('state');
+  const ketat = function (url, init) {
+    if (this !== undefined && this !== globalThis) throw new TypeError('Illegal invocation');
+    return g.fetch(url, init);
+  };
+  const k = await masukSebagai(repo, 'ADMIN');
+  const r = await handle(req(`/auth/drive/callback?code=kod&state=${state}`, { headers: { cookie: k } }), E, { repo, now: NOW, fetch: ketat });
+  assert.equal(r.headers.get('location'), '/?drive=ok#/drive');
+  assert.ok(hantar);
+});
