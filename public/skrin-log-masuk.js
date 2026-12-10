@@ -36,7 +36,8 @@ export function paparLogMasuk(akar, { mesejAwal = '', apabilaBerjaya }) {
     h('h1', { teks: 'Student Merit Demerit Management System' }),
     h('p', { kelas: 'kecil', teks: 'Unit Asrama MRSM Parit' }),
     kotakMesej, kotakButang, statusEl,
-    h('p', { kelas: 'kecil nota', teks: 'Log masuk dengan akaun Google yang didaftarkan oleh Admin Unit Asrama.' }))));
+    h('p', { kelas: 'kecil nota', teks: 'Log masuk dengan akaun Google yang didaftarkan oleh Admin Unit Asrama.' }),
+    h('p', { kelas: 'kecil' }, h('a', { href: '/privasi' }, 'Notis Privasi'), ' · ', h('a', { href: '/terma' }, 'Terma Penggunaan')))));
 
   async function balas(resp) {
     papar('');

@@ -222,3 +222,8 @@ dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
 .grid-gambar figure { margin: 0; display: grid; gap: 4px; justify-items: stretch; align-content: start; }
 .grid-gambar img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--jejari-kecil); border: 1px solid var(--sempadan); display: block; }
 .uri { overflow-wrap: anywhere; user-select: all; }
+
+/* ---- halaman awam: privasi dan terma ---- */
+.halaman-awam { max-width: 720px; padding-bottom: 32px; }
+.halaman-awam li { margin-bottom: 8px; }
+.halaman-awam h2 { margin-top: 16px; }
