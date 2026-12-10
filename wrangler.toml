@@ -1,5 +1,5 @@
 # Konfigurasi Worker. Semak dengan: node tools/semak-konfig.mjs
-name = "merit-demerit-mrsm-parit" # nama Worker (huruf kecil, nombor, sempang). Jadi sebahagian alamat workers.dev
+name = "demomerit" # nama Worker (huruf kecil, nombor, sempang). Jadi sebahagian alamat workers.dev
 main = "src/worker.js"
 compatibility_date = "2026-10-01"
 
@@ -14,7 +14,7 @@ run_worker_first = ["/api/*", "/auth/*"]
 [vars]
 GOOGLE_CLIENT_ID = "435759424497-dv2dqp57fcuaqmqv1fspjbj7s58cmf3s.apps.googleusercontent.com"
 ADMIN_EMELS = "demoruzprompt@gmail.com"  # lebih seorang: pisahkan dengan koma
-SITE_URL = ""                     # Pilihan: alamat sistem (contoh https://merit-demerit-mrsm-parit.akaun.workers.dev). Kosong = alamat semasa
+SITE_URL = "https://demomerit.demoruzprompt.workers.dev"
 
 [[d1_databases]]
 binding = "DB"
