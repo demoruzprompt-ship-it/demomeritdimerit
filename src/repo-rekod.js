@@ -44,11 +44,11 @@ export function repoRekod(db, { satu, semua, auditStmt }) {
 
     // ---- rekod ----
     async senaraiRekod(jenis, sesiId, f) {
-      const cari = f.q ? '%' + f.q.replace(/[\\%_]/g, (x) => '\\' + x) + '%' : null;
+      const cari = f.q ? f.q.toLowerCase() : null; // instr(), bukan LIKE: D1 hadkan corak LIKE kepada 50 bait
       const di = `WHERE r.sesi_id = ?1 AND r.dipadam_pada IS NULL
         AND (?2 IS NULL OR r.tarikh >= ?2) AND (?3 IS NULL OR r.tarikh <= ?3)
         AND (?4 IS NULL OR r.tingkatan = ?4) AND (?5 IS NULL OR r.homeroom_id = ?5) AND (?6 IS NULL OR r.pelajar_id = ?6)
-        AND (?7 IS NULL OR p.nama LIKE ?7 ESCAPE '\\' OR p.no_maktab LIKE ?7 ESCAPE '\\')`;
+        AND (?7 IS NULL OR instr(lower(p.nama), ?7) > 0 OR instr(lower(p.no_maktab), ?7) > 0)`;
       const par = [sesiId, f.dari, f.hingga, f.tingkatan, f.homeroom, f.pelajar, cari];
       const [senarai, jum] = await Promise.all([
         semua(`SELECT ${ASAS}, ${RINGKAS[jenis]} AS ringkasan FROM ${JADUAL[jenis]} r ${SERTA} ${di}

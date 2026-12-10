@@ -3,6 +3,14 @@
 Sistem rekod merit dan demerit pelajar. Cloudflare Worker + D1 (SQLite) + fail statik (PWA), tanpa langkah build.
 Dokumen rujukan penuh ada dalam `docs/` (PRD, TRD, AFD, DBD, BSD, IPD).
 
+## Google Drive (gambar bukti)
+
+1. Google Cloud (projek yang sama dengan Client ID): hidupkan **Google Drive API**.
+2. OAuth consent screen: tambah skop `.../auth/drive.file`, dan **Publish app** (dalam mod Testing, sambungan tamat selepas 7 hari).
+3. Credentials, OAuth client: tambah **Authorized redirect URI** `https://demomerit.demoruzprompt.workers.dev/auth/drive/callback`.
+4. Cloudflare, Worker `demomerit`, Settings, Variables and Secrets: tambah **Secret** bernama `GOOGLE_CLIENT_SECRET`. Jangan letak nilainya dalam kod, Git atau chat.
+5. Dalam sistem: Drive dan Backup, **Sambung Google Drive**.
+
 ## Status pembinaan (mengikut IPD)
 
 | Fasa | Kandungan | Status |

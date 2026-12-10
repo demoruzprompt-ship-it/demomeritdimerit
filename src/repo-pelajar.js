@@ -43,8 +43,8 @@ export function repoPelajar(db, { satu, semua, auditStmt }) {
       FROM penempatan n JOIN pelajar p ON p.id = n.pelajar_id LEFT JOIN homeroom h ON h.id = n.homeroom_id
       WHERE n.sesi_id = ? AND p.status = 'AKTIF' ORDER BY p.nama`, sesiId),
     async cariPelajar(sesiId, { q, status, tingkatan, homeroom, had, lepas }) {
-      const cari = q ? '%' + q.replace(/[\\%_]/g, (x) => '\\' + x) + '%' : null;
-      const di = `WHERE (?2 IS NULL OR p.nama LIKE ?2 ESCAPE '\\' OR p.no_maktab LIKE ?2 ESCAPE '\\')
+      const cari = q ? q.toLowerCase() : null;
+      const di = `WHERE (?2 IS NULL OR instr(lower(p.nama), ?2) > 0 OR instr(lower(p.no_maktab), ?2) > 0)
         AND (?3 IS NULL OR p.status = ?3) AND (?4 IS NULL OR n.tingkatan = ?4) AND (?5 IS NULL OR n.homeroom_id = ?5)`;
       const p = [sesiId, cari, status, tingkatan, homeroom];
       const [senarai, jumlah] = await Promise.all([

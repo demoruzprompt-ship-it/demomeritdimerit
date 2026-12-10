@@ -78,7 +78,7 @@ async function sahItem(repo, senaraiId, itemLama = []) {
 
 async function butiran(repo, jenis, rekod) {
   const { dipadam_pada, dipadam_oleh, ...r } = rekod;
-  return { rekod: { ...r, jenis }, item: jenis === 'demerit' ? await repo.itemDemerit(r.id) : [], gambar: repo.gambarRekod ? await repo.gambarRekod(jenis, r.id) : [] };
+  return { rekod: { ...r, jenis }, item: jenis === 'demerit' ? await repo.itemDemerit(r.id) : [], gambar: await repo.gambarRekod(jenis, r.id) };
 }
 
 export async function rekodApi(c) {
@@ -167,7 +167,10 @@ export async function rekodApi(c) {
     lama = await repo.rekodDariId(jenis, id);
     // Rekod tidak wujud dan rekod dipadam memberi jawapan sama (kecuali untuk pulih).
     if (!lama || (pulih ? !lama.dipadam_pada : lama.dipadam_pada)) return tidakDijumpai();
-    if (kaedah === 'GET') return json(await butiran(repo, jenis, lama));
+    if (kaedah === 'GET') {
+      const bolehGambar = lama.sesi_status !== 'TUTUP' && (BOLEH_UBAH.includes(pengguna.role) || (pengguna.role === ROLE.KEYIN && lama.dikeyin_oleh === pengguna.id));
+      return json({ ...(await butiran(repo, jenis, lama)), boleh_gambar: bolehGambar });
+    }
     if (lama.sesi_status === 'TUTUP') return ralat('sesi-ditutup', 409);
   }
 

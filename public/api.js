@@ -24,3 +24,14 @@ export async function api(laluan, { method = 'GET', body } = {}) {
     throw new RalatApi(res.status, data.ralat, data);
   }
 }
+
+// Hantar fail mentah (gambar). 503 tidak diulang secara automatik supaya fail tidak dihantar dua kali.
+export async function muatNaikFail(laluan, blob) {
+  let res;
+  try { res = await fetch(laluan, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': blob.type }, body: blob }); }
+  catch { throw new RalatApi(0, 'rangkaian'); }
+  const data = await res.json().catch(() => ({}));
+  if (res.ok) return data;
+  if (res.status === 401) apabilaSesiTamat();
+  throw new RalatApi(res.status, data.ralat, data);
+}

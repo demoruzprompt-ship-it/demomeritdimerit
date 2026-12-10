@@ -4,6 +4,7 @@ import { h, kosongkan, toast } from './ui.js';
 import { api, RalatApi } from './api.js';
 import { medan, kotakRalat, mesejRalat, tamatSesi, hariIniMY } from './bantu.js';
 import { pemilihPelajar } from './pilih-pelajar.js';
+import { pemilihGambar, muatNaikGambar } from './gambar.js';
 
 const KATEGORI = ['RINGAN', 'SEDERHANA', 'BERAT', 'AMAT BERAT'];
 const kunciDraf = (jenis) => 'md_draf_' + jenis;
@@ -117,6 +118,9 @@ export async function paparBorang(el, jenis, { diri, id = null }) {
     }));
   }
 
+  // Gambar ditambah semasa rekod dicipta; untuk rekod sedia ada, tambah dari halaman butiran.
+  const gambar = id ? null : pemilihGambar();
+
   const borang = h('form', { kelas: 'kad borang', novalidate: true, onsubmit: hantar },
     pemilihPelajar({ roster, awal, apabilaPilih: (p) => { nilai.pelajar_id = p?.id || null; berubah(); } }),
     medan('Tarikh', tarikh, { wajib: true }),
@@ -124,6 +128,7 @@ export async function paparBorang(el, jenis, { diri, id = null }) {
     bahagianJenis,
     medan('Catatan', catatan), h('p', { kelas: 'kecil' }, labelCatatan),
     medan('Nama pelapor', pelapor, { wajib: true }),
+    gambar?.el,
     jumlah, ralat, butang);
   borang.addEventListener('input', berubah);
   kosongkan(el).append(h('h1', { teks: tajuk }), borang);
@@ -153,12 +158,16 @@ export async function paparBorang(el, jenis, { diri, id = null }) {
   }
 
   function berjaya(d) {
+    const blobs = gambar?.blob() || [];
+    const statusGambar = h('div');
     kosongkan(el).append(h('h1', { teks: tajuk }), h('div', { kelas: 'kad kosong' },
       h('p', { kelas: 'mesej ok', role: 'status', teks: `Rekod disimpan, jumlah mata ${d.jumlah_mata}.` }),
+      statusGambar,
       h('div', { kelas: 'baris tengah' },
         h('button', { kelas: 'btn', type: 'button', onclick: () => paparBorang(el, jenis, { diri }) }, 'Rekod lagi'),
         h('a', { kelas: 'btn sekunder', href: `#/rekod/${jenis}/${d.id}` }, 'Lihat rekod'),
         h('a', { kelas: 'btn sekunder', href: '#/utama' }, 'Ke Utama'))));
     window.scrollTo(0, 0);
+    if (blobs.length) muatNaikGambar(statusGambar, jenis, d.id, blobs);
   }
 }

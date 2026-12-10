@@ -15,6 +15,7 @@ import { HAD_AUTH, TETINGKAP_MS } from './lib/had.js';
 import { penggunaApi } from './pengguna-api.js';
 import { pelajarApi } from './pelajar-api.js';
 import { rekodApi } from './rekod-api.js';
+import { driveApi, statusDrive } from './drive-api.js';
 import { pastikanSkema, LANGKAH } from './skema.js';
 import { SEED_KESALAHAN, SEED_MERIT } from './seed.js';
 
@@ -25,14 +26,15 @@ async function catat(repo, a) { try { await repo.catatAudit(a); } catch (e) { co
 const profil = (p) => ({ pengguna: { emel: p.emel, nama: p.nama, role: p.role } });
 
 // Semakan Setup (S-14): bacaan sahaja. status: ok | amaran | ralat | menunggu (ciri fasa kemudian)
-function semakanSetup(env, s) {
+function semakanSetup(env, s, drive) {
   const k = [];
   k.push({ id: 'skema', label: 'Skema pangkalan data', status: s.skema_versi === LANGKAH.length ? 'ok' : 'ralat', nota: `versi ${s.skema_versi} daripada ${LANGKAH.length}` });
   k.push({ id: 'kesalahan', label: 'Senarai kesalahan (seed)', status: s.bil_kesalahan >= SEED_KESALAHAN.length ? 'ok' : 'ralat', nota: `${s.bil_kesalahan} jenis (seed: ${SEED_KESALAHAN.length})` });
   k.push({ id: 'merit', label: 'Tahap merit (seed)', status: s.bil_merit >= SEED_MERIT.length ? 'ok' : 'ralat', nota: `${s.bil_merit} tahap (seed: ${SEED_MERIT.length})` });
   k.push({ id: 'admin', label: 'Admin aktif', status: s.bil_admin_aktif >= 1 ? 'ok' : 'ralat', nota: `${s.bil_admin_aktif} Admin aktif` });
   k.push({ id: 'oauth', label: 'Log masuk Google (Client ID)', status: env.GOOGLE_CLIENT_ID ? 'ok' : 'ralat', nota: env.GOOGLE_CLIENT_ID ? 'Client ID ditetapkan' : 'GOOGLE_CLIENT_ID belum diisi' });
-  k.push({ id: 'drive', label: 'Google Drive', status: 'menunggu', nota: 'Disambung pada Fasa 4' });
+  k.push({ id: 'drive', label: 'Google Drive', status: drive.bersambung && drive.rahsia_ada ? 'ok' : 'amaran',
+    nota: !drive.rahsia_ada ? 'Secret GOOGLE_CLIENT_SECRET belum diisi di Cloudflare' : drive.bersambung ? `Bersambung: ${drive.emel || 'akaun Google'}` : 'Belum disambung' });
   k.push({ id: 'backup', label: 'Backup terakhir', status: 'menunggu', nota: 'Disediakan pada Fasa 6' });
   return { nama_sistem: s.nama_sistem, skema: { versi: s.skema_versi, dijangka: LANGKAH.length }, semakan: k, hijau: !k.some((x) => x.status === 'ralat') };
 }
@@ -44,7 +46,7 @@ export async function handle(req, env, opts = {}) {
   const repo = opts.repo || repoD1(env.DB);
   const url = new URL(req.url);
   const p = url.pathname;
-  const c = { req, env, url, repo, now };
+  const c = { req, env, url, repo, now, fetch: fetchFn };
 
   if (p === '/api/konfig' && req.method === 'GET') return json({ googleClientId: env.GOOGLE_CLIENT_ID || '' });
 
@@ -102,8 +104,8 @@ export async function handle(req, env, opts = {}) {
     if (r) return r;
   }
 
-  if (p.startsWith('/api/')) {
-    for (const modul of [pelajarApi, rekodApi]) {
+  if (p.startsWith('/api/') || p.startsWith('/auth/drive/')) {
+    for (const modul of [pelajarApi, rekodApi, driveApi]) {
       const r = await modul(c);
       if (r) return r;
     }
@@ -112,7 +114,7 @@ export async function handle(req, env, opts = {}) {
   if (p === '/api/setup/status' && req.method === 'GET') {
     const a = await perlu(c, [ROLE.ADMIN]);
     if (a.res) return a.res;
-    return json(semakanSetup(env, await repo.statusSetup()));
+    return json(semakanSetup(env, await repo.statusSetup(), await statusDrive(c)));
   }
 
   // Laluan /api dan /auth yang tidak dikenali: 401 tanpa sesi, 404 dengan sesi.
