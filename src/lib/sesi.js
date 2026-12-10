@@ -16,7 +16,7 @@ export async function hashToken(token) {
 }
 
 export function bacaKuki(req) {
-  const m = (req.headers.get('cookie') || '').match(new RegExp('(?:^|;\s*)' + NAMA_KUKI + '=([^;]+)'));
+  const m = (req.headers.get('cookie') || '').match(new RegExp('(?:^|;\\s*)' + NAMA_KUKI + '=([^;]+)'));
   return m ? m[1] : null;
 }
 
