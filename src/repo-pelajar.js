@@ -23,8 +23,8 @@ export function repoPelajar(db, { satu, semua, auditStmt }) {
     aktifkanSesi: (id, audit) => db.batch([db.prepare(`UPDATE sesi_akademik SET status = 'AKTIF' WHERE id = ? AND status = 'RANCANG'`).bind(id), ...stmtAudit(audit)]),
 
     // ---- homeroom ----
-    senaraiHomeroom: (sesiId, semuaAktif) => semua(`SELECT h.id, h.sesi_id, h.tingkatan, h.nama, h.aktif,
-      (SELECT COUNT(*) FROM penempatan n JOIN pelajar p ON p.id = n.pelajar_id WHERE n.homeroom_id = h.id AND n.sesi_id = h.sesi_id AND p.status = 'AKTIF') AS bil_pelajar
+    senaraiHomeroom: (sesiId, semuaAktif, denganBil = true) => semua(`SELECT h.id, h.sesi_id, h.tingkatan, h.nama, h.aktif${denganBil ? `,
+      (SELECT COUNT(*) FROM penempatan n JOIN pelajar p ON p.id = n.pelajar_id WHERE n.homeroom_id = h.id AND n.sesi_id = h.sesi_id AND p.status = 'AKTIF') AS bil_pelajar` : ''}
       FROM homeroom h WHERE h.sesi_id = ?1 AND (?2 = 1 OR h.aktif = 1) ORDER BY h.tingkatan, h.nama`, sesiId, semuaAktif ? 1 : 0),
     homeroomDariId: (id) => satu('SELECT * FROM homeroom WHERE id = ?', id),
     homeroomDariNama: (sesiId, tingkatan, nama) => satu('SELECT * FROM homeroom WHERE sesi_id = ? AND tingkatan = ? AND nama = ?', sesiId, tingkatan, nama),

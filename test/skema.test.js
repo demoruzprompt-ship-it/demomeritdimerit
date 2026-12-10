@@ -6,9 +6,9 @@ import { SEED_KESALAHAN, SEED_MERIT, SEED_TETAPAN, sqlSeed } from '../src/seed.j
 
 const semuaSql = LANGKAH.flat();
 
-test('skema mengandungi semua 16 jadual BSD seksyen 3', () => {
+test('skema mengandungi 16 jadual BSD seksyen 3 dan jumlah_rekod', () => {
   const jadual = semuaSql.map((s) => s.match(/CREATE TABLE IF NOT EXISTS (\w+)/)?.[1]).filter(Boolean).sort();
-  assert.deepEqual(jadual, ['gambar', 'homeroom', 'jenis_kesalahan', 'jenis_merit', 'kaunter_had', 'log_audit', 'oauth_state', 'pelajar',
+  assert.deepEqual(jadual, ['gambar', 'homeroom', 'jenis_kesalahan', 'jenis_merit', 'jumlah_rekod', 'kaunter_had', 'log_audit', 'oauth_state', 'pelajar',
     'penempatan', 'pengguna', 'rekod_demerit', 'rekod_demerit_item', 'rekod_merit', 'sesi_akademik', 'sesi_login', 'tetapan']);
 });
 
@@ -21,7 +21,7 @@ test('skema: indeks unik separa untuk satu sesi AKTIF, CHECK gambar dan tiada me
 });
 
 test('skema: setiap langkah semua IF NOT EXISTS atau INSERT OR IGNORE (selamat diulang)', () => {
-  for (const s of semuaSql) assert.match(s, /^(CREATE (UNIQUE )?(TABLE|INDEX) IF NOT EXISTS|INSERT OR IGNORE INTO)/, s.slice(0, 60));
+  for (const s of semuaSql) assert.match(s, /^(CREATE (UNIQUE )?(TABLE|INDEX|TRIGGER) IF NOT EXISTS|INSERT OR IGNORE INTO|INSERT OR REPLACE INTO jumlah_rekod)/, s.slice(0, 60));
 });
 
 test('skema: D1 menghadkan 100 parameter dan 50 pertanyaan: tiada langkah melebihi bajet', () => {

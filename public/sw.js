@@ -1,6 +1,6 @@
 // Service worker (PWA). Naikkan VERSI pada setiap perubahan fail dalam public/ supaya peranti memuat fail baharu.
 // Hanya shell aplikasi dicache. API (/api/*), log masuk (/auth/*), gambar dan semua asal lain TIDAK pernah dicache.
-const VERSI = 'md-v8';
+const VERSI = 'md-v9';
 const ASAS = ['/', '/app.js', '/api.js', '/ui.js', '/menu.js', '/skrin-log-masuk.js', '/skrin-setup.js', '/skrin-pengguna.js', '/skrin-ganti.js', '/bantu.js', '/hurai.js', '/skrin-sesi.js', '/skrin-urus-pelajar.js', '/skrin-import.js', '/pilih-pelajar.js', '/skrin-borang.js', '/skrin-utama.js', '/skrin-rekod.js', '/skrin-senarai.js', '/skrin-dipadam.js', '/gambar.js', '/gaya.css', '/manifest.webmanifest', '/offline.html', '/ikon/ikon-192.png', '/ikon/ikon-512.png'];
 const TIDAK_DICACHE = /^\/(api|auth)\//;
 

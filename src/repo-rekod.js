@@ -45,17 +45,21 @@ export function repoRekod(db, { satu, semua, auditStmt }) {
     // ---- rekod ----
     async senaraiRekod(jenis, sesiId, f) {
       const cari = f.q ? f.q.toLowerCase() : null; // instr(), bukan LIKE: D1 hadkan corak LIKE kepada 50 bait
-      const di = `WHERE r.sesi_id = ?1 AND r.dipadam_pada IS NULL
+      const diTanpaCari = `WHERE r.sesi_id = ?1 AND r.dipadam_pada IS NULL
         AND (?2 IS NULL OR r.tarikh >= ?2) AND (?3 IS NULL OR r.tarikh <= ?3)
-        AND (?4 IS NULL OR r.tingkatan = ?4) AND (?5 IS NULL OR r.homeroom_id = ?5) AND (?6 IS NULL OR r.pelajar_id = ?6)
-        AND (?7 IS NULL OR instr(lower(p.nama), ?7) > 0 OR instr(lower(p.no_maktab), ?7) > 0)`;
+        AND (?4 IS NULL OR r.tingkatan = ?4) AND (?5 IS NULL OR r.homeroom_id = ?5) AND (?6 IS NULL OR r.pelajar_id = ?6)`;
+      const di = diTanpaCari + ` AND (?7 IS NULL OR instr(lower(p.nama), ?7) > 0 OR instr(lower(p.no_maktab), ?7) > 0)`;
       const par = [sesiId, f.dari, f.hingga, f.tingkatan, f.homeroom, f.pelajar, cari];
+      // Tanpa penapis, jumlah dibaca daripada jumlah_rekod (1 baris) dan bukan dikira semula.
+      const ditapis = par.slice(1).some((x) => x !== null);
       const [senarai, jum] = await Promise.all([
         semua(`SELECT ${ASAS}, ${RINGKAS[jenis]} AS ringkasan FROM ${JADUAL[jenis]} r ${SERTA} ${di}
           ORDER BY r.tarikh DESC, r.dicipta_pada DESC LIMIT ?8 OFFSET ?9`, ...par, f.had, f.lepas),
-        satu(`SELECT COUNT(*) AS c FROM ${JADUAL[jenis]} r JOIN pelajar p ON p.id = r.pelajar_id ${di}`, ...par),
+        ditapis
+          ? satu(`SELECT COUNT(*) AS c FROM ${JADUAL[jenis]} r ${cari ? 'JOIN pelajar p ON p.id = r.pelajar_id' : ''} ${cari ? di : diTanpaCari} `, ...(cari ? par : par.slice(0, 6)))
+          : satu('SELECT bil AS c FROM jumlah_rekod WHERE sesi_id = ? AND jenis = ?', sesiId, jenis),
       ]);
-      return { senarai, jumlah: jum.c };
+      return { senarai, jumlah: jum?.c ?? 0 };
     },
     // Rekod penuh (termasuk yang dipadam; pemanggil yang memutuskan).
     rekodDariId: (jenis, id) => satu(`SELECT r.*, p.nama AS pelajar_nama, p.no_maktab, h.nama AS homeroom, s.status AS sesi_status, s.nama AS sesi_nama,
@@ -100,10 +104,15 @@ export function repoRekod(db, { satu, semua, auditStmt }) {
 
     // ---- kad ringkasan halaman utama ----
     async ringkasanUtama(sesiId, isnin, hariIni) {
-      const kira = (t) => satu(`SELECT COUNT(*) AS bil, COALESCE(SUM(jumlah_mata), 0) AS mata,
-        COALESCE(SUM(CASE WHEN tarikh >= ?2 AND tarikh <= ?3 THEN 1 ELSE 0 END), 0) AS bil_minggu
-        FROM ${t} WHERE sesi_id = ?1 AND dipadam_pada IS NULL`, sesiId, isnin, hariIni);
-      const [demerit, merit] = await Promise.all([kira('rekod_demerit'), kira('rekod_merit')]);
+      // Jumlah sesi daripada jumlah_rekod; hanya rekod minggu ini dibaca (melalui index tarikh).
+      const kira = async (jenis) => {
+        const [j, m] = await Promise.all([
+          satu('SELECT bil, mata FROM jumlah_rekod WHERE sesi_id = ? AND jenis = ?', sesiId, jenis),
+          satu(`SELECT COUNT(*) AS c FROM ${JADUAL[jenis]} WHERE sesi_id = ? AND dipadam_pada IS NULL AND tarikh >= ? AND tarikh <= ?`, sesiId, isnin, hariIni),
+        ]);
+        return { bil: j?.bil ?? 0, mata: j?.mata ?? 0, bil_minggu: m.c };
+      };
+      const [demerit, merit] = await Promise.all([kira('demerit'), kira('merit')]);
       return { demerit, merit };
     },
   };

@@ -16,6 +16,23 @@ const SEKARANG = `(strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))`;
 
 export const BAJET_PERNYATAAN = 40;
 
+// Trigger yang mengekalkan jumlah_rekod, dan isian awal daripada rekod sedia ada (dalam transaksi yang sama).
+function triggerJumlah(jenis) {
+  const t = 'rekod_' + jenis;
+  const tambah = `INSERT INTO jumlah_rekod (sesi_id, jenis, bil, mata) VALUES (NEW.sesi_id, '${jenis}', 1, NEW.jumlah_mata)
+    ON CONFLICT(sesi_id, jenis) DO UPDATE SET bil = bil + 1, mata = mata + excluded.mata;`;
+  const tolak = `UPDATE jumlah_rekod SET bil = bil - 1, mata = mata - OLD.jumlah_mata WHERE sesi_id = OLD.sesi_id AND jenis = '${jenis}';`;
+  const ubah = 'AFTER UPDATE OF sesi_id, jumlah_mata, dipadam_pada ON ' + t;
+  return [
+    `CREATE TRIGGER IF NOT EXISTS tg_${jenis}_masuk AFTER INSERT ON ${t} WHEN NEW.dipadam_pada IS NULL BEGIN ${tambah} END`,
+    `CREATE TRIGGER IF NOT EXISTS tg_${jenis}_ubah_tolak ${ubah} WHEN OLD.dipadam_pada IS NULL BEGIN ${tolak} END`,
+    `CREATE TRIGGER IF NOT EXISTS tg_${jenis}_ubah_tambah ${ubah} WHEN NEW.dipadam_pada IS NULL BEGIN ${tambah} END`,
+    `CREATE TRIGGER IF NOT EXISTS tg_${jenis}_buang AFTER DELETE ON ${t} WHEN OLD.dipadam_pada IS NULL BEGIN ${tolak} END`,
+    `INSERT OR REPLACE INTO jumlah_rekod (sesi_id, jenis, bil, mata)
+      SELECT sesi_id, '${jenis}', COUNT(*), COALESCE(SUM(jumlah_mata), 0) FROM ${t} WHERE dipadam_pada IS NULL GROUP BY sesi_id`,
+  ];
+}
+
 export const LANGKAH = [
   // ---- versi 1: jadual induk dan pengguna ----
   [
@@ -130,6 +147,17 @@ export const LANGKAH = [
   ],
   // ---- versi 4: seed idempoten (INSERT OR IGNORE pada kunci unik; selamat dijalankan berulang) ----
   sqlSeed(),
+  // ---- versi 5: jimat kuota baris dibaca D1 pada halaman Utama ----
+  [
+    // senarai terkini membaca 25 baris sahaja, bukan menyusun semua rekod
+    `CREATE INDEX IF NOT EXISTS ix_demerit_senarai ON rekod_demerit(sesi_id, tarikh DESC, dicipta_pada DESC) WHERE dipadam_pada IS NULL`,
+    `CREATE INDEX IF NOT EXISTS ix_merit_senarai ON rekod_merit(sesi_id, tarikh DESC, dicipta_pada DESC) WHERE dipadam_pada IS NULL`,
+    // bilangan dan mata rekod (tidak dipadam) setiap sesi, dikemas kini automatik oleh trigger
+    `CREATE TABLE IF NOT EXISTS jumlah_rekod (
+      sesi_id INTEGER NOT NULL, jenis TEXT NOT NULL CHECK (jenis IN ('demerit', 'merit')),
+      bil INTEGER NOT NULL DEFAULT 0, mata INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (sesi_id, jenis) )`,
+    ...['demerit', 'merit'].flatMap(triggerJumlah),
+  ],
 ];
 
 let sedia = false; // sekali bagi setiap isolate Worker

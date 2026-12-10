@@ -24,12 +24,12 @@ test('skema memasang dirinya berperingkat: sah dengan bajet kecil, lengkap selep
   assert.equal(await versi(), LANGKAH.length);
 });
 
-test('skema: panggilan berulang dan serentak selamat; semua 16 jadual wujud', async () => {
+test('skema: panggilan berulang dan serentak selamat; semua 17 jadual wujud', async () => {
   _setSemula();
   await Promise.all([pastikanSkema(db), pastikanSkema(db)]);
   assert.equal(await versi(), LANGKAH.length);
   const jadual = (await db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%'`).all()).results.map((r) => r.name).sort();
-  assert.deepEqual(jadual, ['gambar', 'homeroom', 'jenis_kesalahan', 'jenis_merit', 'kaunter_had', 'log_audit', 'oauth_state', 'pelajar',
+  assert.deepEqual(jadual, ['gambar', 'homeroom', 'jenis_kesalahan', 'jenis_merit', 'jumlah_rekod', 'kaunter_had', 'log_audit', 'oauth_state', 'pelajar',
     'penempatan', 'pengguna', 'rekod_demerit', 'rekod_demerit_item', 'rekod_merit', 'sesi_akademik', 'sesi_login', 'tetapan']);
 });
 

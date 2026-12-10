@@ -99,7 +99,7 @@ export async function pelajarApi(c) {
     const a = await perlu(c, kaedah === 'GET' ? null : ADMIN);
     if (a.res) return a.res;
     const sesi = await repo.sesiAktif();
-    if (kaedah === 'GET') return json({ sesi, senarai: sesi ? await repo.senaraiHomeroom(sesi.id, a.pengguna.role === ROLE.ADMIN) : [] });
+    if (kaedah === 'GET') return json({ sesi, senarai: sesi ? await repo.senaraiHomeroom(sesi.id, a.pengguna.role === ROLE.ADMIN, !url.searchParams.has('ringkas')) : [] });
     if (kaedah !== 'POST') return kaedahSalah();
     if (!sesi) return ralat('tiada-sesi-aktif', 409);
     const { b, res } = await bacaBadan(req); if (res) return res;

@@ -9,7 +9,7 @@ export async function paparUtama(el, { diri }) {
   const bolehRekod = diri.role !== 'PEMERHATI';
   kosongkan(el).append(h('p', { kelas: 'memuat', teks: 'Memuatkan...' }));
   let ringkas, homeroom;
-  try { [ringkas, { senarai: homeroom }] = await Promise.all([api('/api/ringkasan/utama'), api('/api/homeroom')]); }
+  try { [ringkas, { senarai: homeroom }] = await Promise.all([api('/api/ringkasan/utama'), api('/api/homeroom?ringkas=1')]); }
   catch (e) { if (!tamatSesi(e)) kosongkan(el).append(kotakRalat(e, () => paparUtama(el, { diri }))); return; }
   if (!ringkas.sesi) {
     kosongkan(el).append(h('h1', { teks: 'Utama' }), h('div', { kelas: 'kad kosong' }, h('p', { teks: 'Belum ada sesi aktif.' }),

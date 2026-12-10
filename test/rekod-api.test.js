@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { dbBaharu } from './d1-sqlite.js';
+import { LANGKAH } from '../src/skema.js';
 import { dengan, masukSebagai } from './pembantu.js';
 
 async function sedia() {
@@ -130,4 +131,44 @@ test('sesi ditutup: rekod hanya boleh dibaca; setiap tindakan diaudit tanpa nama
   await db.prepare(`UPDATE sesi_akademik SET status = 'TUTUP'`).run();
   assert.equal((await panggil('ADMIN', 'DELETE', '/api/demerit/' + id)).d.ralat, 'sesi-ditutup');
   assert.equal((await panggil('ADMIN', 'GET', '/api/demerit/' + id)).s, 200);
+});
+
+// jumlah_rekod mesti sentiasa sama dengan kiraan sebenar daripada jadual rekod.
+async function semakJumlah(db, bila) {
+  for (const jenis of ['demerit', 'merit']) {
+    const sebenar = await db.prepare(`SELECT COUNT(*) AS bil, COALESCE(SUM(jumlah_mata), 0) AS mata FROM rekod_${jenis} WHERE dipadam_pada IS NULL`).first();
+    const simpan = (await db.prepare('SELECT COALESCE(SUM(bil), 0) AS bil, COALESCE(SUM(mata), 0) AS mata FROM jumlah_rekod WHERE jenis = ?').bind(jenis).first());
+    assert.deepEqual(simpan, sebenar, `${jenis} selepas ${bila}`);
+  }
+}
+
+test('jumlah tersimpan kekal tepat selepas cipta, edit, padam dan pulih', async () => {
+  const { db, panggil, id, merit, demerit, rekodMerit } = await sedia();
+  const a = (await panggil('KEYIN', 'POST', '/api/demerit', demerit())).d.id;
+  const b = (await panggil('KEYIN', 'POST', '/api/merit', rekodMerit())).d.id;
+  await panggil('KEYIN', 'POST', '/api/demerit', demerit());
+  await semakJumlah(db, 'cipta');
+  await panggil('ADMIN', 'PUT', '/api/demerit/' + a, demerit({ kesalahan: [id('K01'), id('K05')] }));
+  await panggil('ADMIN', 'PUT', '/api/merit/' + b, rekodMerit({ jenis_merit_id: merit[1].id }));
+  await semakJumlah(db, 'edit');
+  await panggil('ADMIN', 'DELETE', '/api/demerit/' + a);
+  await panggil('ADMIN', 'DELETE', '/api/merit/' + b);
+  await semakJumlah(db, 'padam');
+  assert.equal((await panggil('ADMIN', 'GET', '/api/merit')).d.jumlah, 0);
+  await panggil('ADMIN', 'POST', `/api/demerit/${a}/pulih`);
+  await semakJumlah(db, 'pulih');
+  assert.equal((await panggil('ADMIN', 'GET', '/api/demerit')).d.jumlah, 2);
+});
+
+test('naik taraf pangkalan data sedia ada: jumlah diisi daripada rekod lama', async () => {
+  const { db, panggil, demerit, rekodMerit } = await sedia();
+  const a = (await panggil('KEYIN', 'POST', '/api/demerit', demerit())).d.id;
+  await panggil('KEYIN', 'POST', '/api/demerit', demerit());
+  await panggil('KEYIN', 'POST', '/api/merit', rekodMerit());
+  await panggil('ADMIN', 'DELETE', '/api/demerit/' + a);
+  // Kembalikan keadaan versi 4 (tanpa trigger dan jumlah), kemudian jalankan langkah versi 5.
+  for (const j of ['demerit', 'merit']) for (const t of ['masuk', 'ubah_tolak', 'ubah_tambah', 'buang']) await db.prepare(`DROP TRIGGER tg_${j}_${t}`).run();
+  await db.prepare('DROP TABLE jumlah_rekod').run();
+  await db.batch(LANGKAH[4].map((s) => db.prepare(s)));
+  await semakJumlah(db, 'naik taraf');
 });
