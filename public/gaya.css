@@ -11,6 +11,7 @@
   --lebar-sisi: 240px; --tinggi-bar: 64px;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { color-scheme: light; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--latar); color: var(--teks);
@@ -170,3 +171,48 @@ th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--sempadan
 .modal.lebar { max-width: 560px; }
 .senarai-homeroom { max-height: 45vh; overflow-y: auto; }
 .baris-homeroom { display: grid; grid-template-columns: 90px minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+
+/* ---- Fasa 3: halaman utama, borang rekod, butiran ---- */
+.lentur { flex: 1 1 200px; min-width: 0; }
+.tengah { justify-content: center; }
+.grid-ringkas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.grid-ringkas .kad { margin: 0; border-top: 4px solid var(--demerit); }
+.grid-ringkas .kad.merit { border-top-color: var(--merit); }
+.angka { font-size: 28px; font-weight: 800; margin: 0; }
+.tabs { display: flex; gap: 4px; margin-bottom: 12px; border-bottom: 1px solid var(--sempadan); }
+.tab { min-height: 44px; padding: 0 20px; background: none; border: 0; border-bottom: 3px solid transparent; font: inherit; font-weight: 600; color: var(--teks2); cursor: pointer; }
+.tab[aria-selected="true"] { color: var(--navy); border-bottom-color: var(--navy); }
+.kad-rekod { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; padding: 12px 16px; color: var(--teks); text-decoration: none; border-left: 4px solid var(--demerit); }
+.kad-rekod.merit { border-left-color: var(--merit); }
+.kad-rekod > div { min-width: 0; }
+.kad-rekod p { margin: 0; }
+.kad-rekod .mata { font-size: 20px; font-weight: 800; }
+.potong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.potong-sel { max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
+.senarai-jadual { display: none; }
+.boleh-klik { cursor: pointer; }
+.boleh-klik:hover { background: var(--latar); }
+@media (min-width: 900px) { .senarai-kad { display: none; } .senarai-jadual { display: block; } }
+.borang { max-width: 640px; }
+fieldset { border: 0; padding: 0; margin: 0 0 16px; min-width: 0; }
+.senarai-kesalahan { max-height: 340px; overflow-y: auto; border: 1px solid var(--sempadan); border-radius: var(--jejari-kecil); padding: 8px; margin-top: 8px; }
+.kumpulan-kesalahan > .label { font-size: 12px; letter-spacing: .06em; color: var(--teks2); margin: 8px 0 0; }
+.pilihan { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.pilihan[hidden], .kumpulan-kesalahan[hidden] { display: none; }
+.pilihan input { width: 20px; height: 20px; min-height: 0; flex: none; }
+.pilihan span:nth-of-type(1) { flex: 1; }
+.hasil-pelajar { max-height: 260px; overflow-y: auto; }
+.pilihan-pelajar { display: grid; width: 100%; text-align: left; min-height: 44px; padding: 8px 12px; margin-bottom: 4px; background: var(--permukaan); border: 1px solid var(--sempadan); border-radius: var(--jejari-kecil); font: inherit; color: var(--teks); cursor: pointer; }
+.pilihan-pelajar:hover { border-color: var(--biru); }
+.pelajar-dipilih { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px; border: 2px solid var(--navy); border-radius: var(--jejari-kecil); }
+.pelajar-dipilih p { margin: 0; }
+.jumlah-mata { font-size: 18px; font-weight: 800; color: var(--demerit); }
+.jumlah-mata.merit { color: var(--merit); }
+.senarai-item { list-style: none; padding: 0; }
+.senarai-item li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--sempadan); }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; }
+dt { font-weight: 600; }
+dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.tapis-tarikh { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.tapis-tarikh input { flex: 1; min-width: 0; }
+.tapis-tarikh::first-line { font-weight: 600; }

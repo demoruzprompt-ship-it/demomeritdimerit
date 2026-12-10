@@ -14,6 +14,7 @@ import { auditBaru } from './lib/audit.js';
 import { HAD_AUTH, TETINGKAP_MS } from './lib/had.js';
 import { penggunaApi } from './pengguna-api.js';
 import { pelajarApi } from './pelajar-api.js';
+import { rekodApi } from './rekod-api.js';
 import { pastikanSkema, LANGKAH } from './skema.js';
 import { SEED_KESALAHAN, SEED_MERIT } from './seed.js';
 
@@ -102,7 +103,7 @@ export async function handle(req, env, opts = {}) {
   }
 
   if (p.startsWith('/api/')) {
-    for (const modul of [pelajarApi]) {
+    for (const modul of [pelajarApi, rekodApi]) {
       const r = await modul(c);
       if (r) return r;
     }

@@ -2,6 +2,7 @@
 // dengan antara muka yang sama (test/repo-palsu.js); ujian SQL sebenar ada dalam test/repo-d1.integ.js.
 
 import { repoPelajar } from './repo-pelajar.js';
+import { repoRekod } from './repo-rekod.js';
 
 const KOLUM_PENGGUNA = ['nama', 'role', 'aktif', 'hari_sesi'];
 const SQL_AUDIT = 'INSERT INTO log_audit (masa, pengguna_id, pengguna_emel, tindakan, sasaran_jenis, sasaran_id, butiran) VALUES (?, ?, ?, ?, ?, ?, ?)';
@@ -14,6 +15,7 @@ export function repoD1(db) {
   const alat = { satu, semua, jalan, auditStmt };
   return {
     ...repoPelajar(db, alat),
+    ...repoRekod(db, alat),
 
     // ---- pengguna ----
     penggunaDariEmel: (emel) => satu('SELECT * FROM pengguna WHERE emel = ?', emel),

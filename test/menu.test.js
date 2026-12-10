@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SKRIN, menuUntuk, cariSkrin, boleh, BAR_BAWAH, FASA_SIAP } from '../public/menu.js';
+import { SKRIN, menuUntuk, cariSkrin, boleh, BAR_BAWAH, SIAP } from '../public/menu.js';
 
 // Matriks AFD seksyen 2 (S-02 hingga S-16, kecuali S-05 butiran dan S-17 awam yang bukan item menu).
 const IKUT_AFD = {
@@ -34,6 +34,6 @@ test('bar bawah mobile hanya mengandungi skrin yang semua role boleh buka', () =
   for (const b of BAR_BAWAH) for (const r of Object.keys(IKUT_AFD)) assert.ok(boleh(cariSkrin(b), r), `${b} untuk ${r}`);
 });
 
-test('skrin yang dibina setakat Fasa 1 ialah Urus Pengguna dan Semakan Setup sahaja', () => {
-  assert.deepEqual(SKRIN.filter((s) => s.fasa <= FASA_SIAP).map((s) => s.id).sort(), ['drive', 'pengguna']);
+test('hanya skrin Fasa 5 dan Panduan yang belum dibina', () => {
+  assert.deepEqual(SKRIN.filter((s) => !SIAP.includes(s.id)).map((s) => s.id).sort(), ['analisis', 'homeroom', 'panduan', 'pelajar']);
 });

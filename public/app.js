@@ -7,6 +7,11 @@ import { paparPengguna } from './skrin-pengguna.js';
 import { paparSesi } from './skrin-sesi.js';
 import { paparUrusPelajar } from './skrin-urus-pelajar.js';
 import { paparImport } from './skrin-import.js';
+import { paparUtama } from './skrin-utama.js';
+import { paparBorang } from './skrin-borang.js';
+import { paparButiran } from './skrin-rekod.js';
+import { paparTetapanSenarai } from './skrin-senarai.js';
+import { paparDipadam } from './skrin-dipadam.js';
 import { paparAkanDatang, paparTiadaKebenaran, paparTidakDijumpai } from './skrin-ganti.js';
 import { menuUntuk, cariSkrin, boleh, BAR_BAWAH } from './menu.js';
 
@@ -21,9 +26,14 @@ const PAPAR = {
   sesi: (el) => paparSesi(el),
   'urus-pelajar': (el) => paparUrusPelajar(el),
   import: (el) => paparImport(el),
+  utama: (el) => paparUtama(el, { diri }),
+  'rekod-demerit': (el) => paparBorang(el, 'demerit', { diri }),
+  'rekod-merit': (el) => paparBorang(el, 'merit', { diri }),
+  'tetapan-senarai': (el) => paparTetapanSenarai(el),
+  audit: (el) => paparDipadam(el),
 };
-// #/skrin atau #/skrin/param/param
-const bacaLaluan = (hash) => { const m = String(hash).match(/^#\/([a-z0-9-]{1,40})((?:\/[A-Za-z0-9-]{1,40}){0,2})$/); return m ? { id: m[1], param: m[2].split('/').filter(Boolean) } : null; };
+// #/skrin atau #/rekod/<jenis>/<id>[/edit]
+const bacaLaluan = (hash) => { const m = String(hash).match(/^#\/([a-z0-9-]{1,40})((?:\/[A-Za-z0-9-]{1,40}){0,3})$/); return m ? { id: m[1], param: m[2].split('/').filter(Boolean) } : null; };
 
 let diri = null; // pengguna semasa { emel, nama, role }
 let kandungan = null;
@@ -40,7 +50,10 @@ function mulaLogMasuk(mesejAwal) {
   } });
 }
 
+const buangDraf = () => { try { sessionStorage.removeItem('md_draf_demerit'); sessionStorage.removeItem('md_draf_merit'); } catch { /* abaikan */ } };
+
 async function keluar() {
+  buangDraf();
   try { await api('/auth/keluar', { method: 'POST' }); } catch { /* sesi mungkin sudah tamat */ }
   history.replaceState(null, '', location.pathname);
   mulaLogMasuk('');
@@ -108,6 +121,13 @@ function bina() {
     barEl);
 }
 
+async function paparRekod(el, [jenis, id, aksi]) {
+  if (!['demerit', 'merit'].includes(jenis) || !/^[0-9a-f-]{36}$/.test(id || '') || (aksi && aksi !== 'edit')) return paparTidakDijumpai(el);
+  if (!aksi) return paparButiran(el, jenis, id, { diri });
+  if (!['ADMIN', 'KEYIN_PADAM'].includes(diri.role)) return paparTiadaKebenaran(el);
+  return paparBorang(el, jenis, { diri, id });
+}
+
 async function papar() {
   if (!diri) return;
   if (!location.hash) { history.replaceState(null, '', '#/utama'); }
@@ -116,10 +136,14 @@ async function papar() {
   if (!kandungan || !kandungan.isConnected) bina();
   sisiEl.replaceWith(sisiEl = sisi(id));
   barEl.replaceWith(barEl = barBawah(id));
-  const skrin = id === 'menu' ? { label: 'Menu' } : cariSkrin(id);
+  const skrin = id === 'menu' ? { label: 'Menu' } : id === 'rekod' ? { label: 'Butiran Rekod' } : cariSkrin(id);
   document.title = `${skrin ? skrin.label : 'Halaman tidak dijumpai'} · ${NAMA_PENDEK}`;
   if (id === 'menu') paparMenu(kandungan);
-  else if (!skrin) paparTidakDijumpai(kandungan);
+  else if (id === 'rekod') {
+    const bekas = h('div');
+    kosongkan(kandungan).append(bekas);
+    await paparRekod(bekas, param);
+  } else if (!skrin) paparTidakDijumpai(kandungan);
   else if (!boleh(skrin, diri.role)) paparTiadaKebenaran(kandungan);
   else if (PAPAR[id]) {
     // Setiap paparan mendapat bekas sendiri supaya respons lambat daripada skrin lama tidak menimpa skrin baharu.
