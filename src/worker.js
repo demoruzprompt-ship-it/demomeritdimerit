@@ -13,6 +13,7 @@ import { ROLE, adminEmel } from './lib/peranan.js';
 import { auditBaru } from './lib/audit.js';
 import { HAD_AUTH, TETINGKAP_MS } from './lib/had.js';
 import { penggunaApi } from './pengguna-api.js';
+import { pelajarApi } from './pelajar-api.js';
 import { pastikanSkema, LANGKAH } from './skema.js';
 import { SEED_KESALAHAN, SEED_MERIT } from './seed.js';
 
@@ -98,6 +99,13 @@ export async function handle(req, env, opts = {}) {
   if (p === '/api/pengguna' || p.startsWith('/api/pengguna/')) {
     const r = await penggunaApi(c);
     if (r) return r;
+  }
+
+  if (p.startsWith('/api/')) {
+    for (const modul of [pelajarApi]) {
+      const r = await modul(c);
+      if (r) return r;
+    }
   }
 
   if (p === '/api/setup/status' && req.method === 'GET') {

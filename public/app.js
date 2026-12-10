@@ -4,6 +4,9 @@ import { api, RalatApi, apabilaTamat } from './api.js';
 import { paparLogMasuk } from './skrin-log-masuk.js';
 import { paparSetup } from './skrin-setup.js';
 import { paparPengguna } from './skrin-pengguna.js';
+import { paparSesi } from './skrin-sesi.js';
+import { paparUrusPelajar } from './skrin-urus-pelajar.js';
+import { paparImport } from './skrin-import.js';
 import { paparAkanDatang, paparTiadaKebenaran, paparTidakDijumpai } from './skrin-ganti.js';
 import { menuUntuk, cariSkrin, boleh, BAR_BAWAH } from './menu.js';
 
@@ -11,12 +14,22 @@ const akar = document.getElementById('akar');
 const NAMA_PENDEK = 'Merit Demerit MRSM Parit';
 const LABEL_ROLE = { ADMIN: 'Admin', KEYIN_PADAM: 'Key-in dan Padam', KEYIN: 'Key-in', PEMERHATI: 'Pemerhati' };
 const BALIK = 'md_balik';
+// Skrin yang sudah dibina; ID lain dalam menu memaparkan "Akan datang".
+const PAPAR = {
+  pengguna: (el) => paparPengguna(el, { diri }),
+  drive: (el) => paparSetup(el),
+  sesi: (el) => paparSesi(el),
+  'urus-pelajar': (el) => paparUrusPelajar(el),
+  import: (el) => paparImport(el),
+};
+// #/skrin atau #/skrin/param/param
+const bacaLaluan = (hash) => { const m = String(hash).match(/^#\/([a-z0-9-]{1,40})((?:\/[A-Za-z0-9-]{1,40}){0,2})$/); return m ? { id: m[1], param: m[2].split('/').filter(Boolean) } : null; };
 
 let diri = null; // pengguna semasa { emel, nama, role }
 let kandungan = null;
 
 // Halaman asal diingat apabila sesi tamat. Hanya laluan hash dalaman yang dikenali diterima semula.
-const laluanSah = (v) => typeof v === 'string' && /^#\/[a-z0-9-]{1,40}$/.test(v) && (v === '#/menu' || cariSkrin(v.slice(2)));
+const laluanSah = (v) => { const l = typeof v === 'string' && bacaLaluan(v); return Boolean(l && (l.id === 'menu' || l.id === 'rekod' || cariSkrin(l.id))); };
 
 function mulaLogMasuk(mesejAwal) {
   diri = null;
@@ -98,7 +111,8 @@ function bina() {
 async function papar() {
   if (!diri) return;
   if (!location.hash) { history.replaceState(null, '', '#/utama'); }
-  const id = (location.hash.match(/^#\/([a-z0-9-]+)$/) || [])[1] || 'utama';
+  const { id, param } = bacaLaluan(location.hash) || { id: 'utama', param: [] };
+  document.querySelectorAll('.lapis').forEach((x) => x.remove()); // tutup modal apabila berpindah skrin
   if (!kandungan || !kandungan.isConnected) bina();
   sisiEl.replaceWith(sisiEl = sisi(id));
   barEl.replaceWith(barEl = barBawah(id));
@@ -107,9 +121,12 @@ async function papar() {
   if (id === 'menu') paparMenu(kandungan);
   else if (!skrin) paparTidakDijumpai(kandungan);
   else if (!boleh(skrin, diri.role)) paparTiadaKebenaran(kandungan);
-  else if (id === 'pengguna') await paparPengguna(kandungan, { diri });
-  else if (id === 'drive') await paparSetup(kandungan);
-  else paparAkanDatang(kandungan, skrin);
+  else if (PAPAR[id]) {
+    // Setiap paparan mendapat bekas sendiri supaya respons lambat daripada skrin lama tidak menimpa skrin baharu.
+    const bekas = h('div');
+    kosongkan(kandungan).append(bekas);
+    await PAPAR[id](bekas, param);
+  } else paparAkanDatang(kandungan, skrin);
   window.scrollTo(0, 0);
   kandungan.focus({ preventScroll: true });
 }

@@ -153,3 +153,20 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--biru); bord
 .modal { background: var(--permukaan); border-radius: var(--jejari); padding: 24px; width: 100%; max-width: 440px; }
 .hujung { justify-content: flex-end; margin-top: 16px; }
 .atas .btn.sekunder { color: #fff; }
+
+/* ---- umum Fasa 2 ke atas ---- */
+.antara { justify-content: space-between; }
+.rapat { margin-bottom: 8px; padding: 12px 16px; }
+.rapat h3, .rapat p, .antara p { margin-bottom: 0; }
+.kad h3 { overflow-wrap: anywhere; }
+.penapis { display: grid; gap: 8px; margin-bottom: 8px; grid-template-columns: 1fr; }
+@media (min-width: 641px) { .penapis { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); } }
+textarea { resize: vertical; }
+progress { width: 100%; height: 12px; }
+.jadual-bekas { overflow-x: auto; margin-bottom: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--sempadan); white-space: nowrap; }
+.modal { max-height: calc(100vh - 32px); overflow-y: auto; }
+.modal.lebar { max-width: 560px; }
+.senarai-homeroom { max-height: 45vh; overflow-y: auto; }
+.baris-homeroom { display: grid; grid-template-columns: 90px minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-bottom: 8px; }
