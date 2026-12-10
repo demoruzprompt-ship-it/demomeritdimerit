@@ -1,0 +1,13 @@
+# Header keselamatan untuk semua fail statik (TRD seksyen 6, teknik 6). Skrip Google Identity Services ialah satu-satunya sumber luar.
+# style-src membenarkan gaya sebaris KERANA butang Google menyuntik gaya sebaris (disahkan dalam pelayar: tanpa ini butang rosak).
+# Risiko rendah: skrip kekal ketat (tiada unsafe-inline), img-src dan connect-src terhad kepada asal sendiri.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=(), payment=()
+  X-Frame-Options: DENY
+
+# Service worker mesti sentiasa disemak semula supaya kemas kini VERSI sampai ke peranti.
+/sw.js
+  Cache-Control: no-cache

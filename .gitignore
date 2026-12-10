@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+.dev.vars
+*.log
+skrin/
+
+# Data pelajar sebenar (PDPA): jangan sekali-kali commit
+*.csv

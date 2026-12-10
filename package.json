@@ -1,0 +1,14 @@
+{
+  "name": "merit-demerit-mrsm-parit",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "dev": "wrangler dev --config wrangler.uji.toml --persist-to .wrangler/lokal",
+    "test:d1": "node --test test/repo-d1.integ.js test/api-d1.integ.js",
+    "semai": "node tools/semai-dev.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}
