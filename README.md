@@ -15,10 +15,11 @@ Dokumen rujukan penuh ada dalam `docs/` (PRD, TRD, AFD, DBD, BSD, IPD).
 
 | Fasa | Kandungan | Status |
 |---|---|---|
-| 0 | Asas: Worker, skema D1 yang dipasang sendiri, log masuk Google, sesi, audit, Semakan Setup (S-14), PWA | Siap dan diuji (kod). Langkah akaun (0.3, 0.4, 0.7, 0.8) menunggu Dr. Ruz |
-| 1 | Role (R-01 hingga R-04), shell dan menu mengikut role, Urus Pengguna (S-13) | Siap dan diuji |
-| 2 | Sesi, pelajar, import | Belum (menunggu arahan) |
-| 3 hingga 6 | Rekod, analisis, Drive dan gambar, audit, privasi | Belum |
+| 0 hingga 4 | Asas, role, pelajar dan import, rekod merit/demerit, Drive dan gambar | Siap, live |
+| 5 | Profil pelajar, analisis kesalahan, ringkasan homeroom | Siap |
+| 6 | Naik tingkatan, export dan cetak, audit log, backup, privasi dan padam kekal, panduan | Siap |
+| 7 | Ujian keselamatan, mobile 390px, prestasi | Bahagian automatik siap. UAT, ujian telefon sebenar dan logo menunggu |
+| 8 | Migrasi ke akaun guru | Belum (langkah manual, IPD seksyen 7 Bahagian B) |
 
 ## Asal kod
 
@@ -29,8 +30,8 @@ Modul LMS (kursus, kuliah, sijil, dan lain-lain) dibuang; modul merit/demerit di
 
 ```powershell
 npm install
-npm test            # 60 ujian unit (repo dalam memori, tiada rangkaian)
-npm run test:d1     # 20 ujian SQL dan API sebenar melalui D1 tempatan (wrangler getPlatformProxy)
+npm test            # ujian unit (repo dalam memori, tiada rangkaian)
+npm run test:d1     # ujian SQL dan API sebenar melalui D1 tempatan (wrangler getPlatformProxy)
 node tools/semak-konfig.mjs   # semak wrangler.toml sebelum deploy
 ```
 
@@ -83,5 +84,4 @@ Cloudflare** sebagai Secret; ia tidak pernah ditulis dalam fail atau chat.
 ## Had yang diketahui
 
 - Service worker dan pemasangan PWA belum disahkan dalam pelayar sebenar (pane terbenam tidak mendaftar service worker). Uji di Chrome sebenar atau telefon selepas deploy.
-- Pautan `/privasi` dalam kaki halaman belum ada (Fasa 6).
 - `google_sub` tidak disimpan kerana BSD tidak mempunyai lajur itu.

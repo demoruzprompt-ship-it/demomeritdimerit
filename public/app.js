@@ -11,7 +11,11 @@ import { paparUtama } from './skrin-utama.js';
 import { paparBorang } from './skrin-borang.js';
 import { paparButiran } from './skrin-rekod.js';
 import { paparTetapanSenarai } from './skrin-senarai.js';
-import { paparDipadam } from './skrin-dipadam.js';
+import { paparAudit } from './skrin-audit.js';
+import { paparProfil } from './skrin-profil.js';
+import { paparAnalisis } from './skrin-analisis.js';
+import { paparHomeroom } from './skrin-homeroom.js';
+import { paparPanduan } from './skrin-panduan.js';
 import { paparAkanDatang, paparTiadaKebenaran, paparTidakDijumpai } from './skrin-ganti.js';
 import { menuUntuk, cariSkrin, boleh, BAR_BAWAH } from './menu.js';
 
@@ -30,7 +34,11 @@ const PAPAR = {
   'rekod-demerit': (el) => paparBorang(el, 'demerit', { diri }),
   'rekod-merit': (el) => paparBorang(el, 'merit', { diri }),
   'tetapan-senarai': (el) => paparTetapanSenarai(el),
-  audit: (el) => paparDipadam(el),
+  audit: (el) => paparAudit(el),
+  pelajar: (el, param) => paparProfil(el, param),
+  analisis: (el) => paparAnalisis(el),
+  homeroom: (el) => paparHomeroom(el),
+  panduan: (el) => paparPanduan(el),
 };
 // #/skrin atau #/rekod/<jenis>/<id>[/edit]
 const bacaLaluan = (hash) => { const m = String(hash).match(/^#\/([a-z0-9-]{1,40})((?:\/[A-Za-z0-9-]{1,40}){0,3})$/); return m ? { id: m[1], param: m[2].split('/').filter(Boolean) } : null; };

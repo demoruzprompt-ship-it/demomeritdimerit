@@ -1,19 +1,26 @@
 // S-10 Import: tampal dari Excel atau muat naik CSV, pratonton, import berkelompok 100 baris, laporan.
 import { h, kosongkan } from './ui.js';
 import { api } from './api.js';
-import { medan, kotakRalat, mesejRalat, tamatSesi } from './bantu.js';
+import { medan, pilih, kotakRalat, mesejRalat, tamatSesi } from './bantu.js';
 import { huraiImport, LAJUR } from './hurai.js';
 
 const KELOMPOK = 100;
 const RALAT_BARIS = { 'tingkatan-tidak-sah': 'tingkatan mesti 1 hingga 5', 'no-maktab-tidak-sah': 'No Maktab tidak sah', 'nama-tidak-sah': 'nama kosong atau terlalu panjang', 'homeroom-tidak-sah': 'homeroom terlalu panjang', 'kelas-tidak-sah': 'kelas terlalu panjang' };
 
 export async function paparImport(el) {
+  let sesiBoleh = [];
+  try { sesiBoleh = (await api('/api/sesi')).senarai.filter((s) => s.status !== 'TUTUP').sort((a) => (a.status === 'AKTIF' ? -1 : 1)); }
+  catch (e) { if (tamatSesi(e)) return; }
+  const pilihSesi = pilih(sesiBoleh.map((s) => [String(s.id), `${s.nama} (${s.status === 'AKTIF' ? 'aktif' : 'dirancang'})`]), sesiBoleh[0]?.id ?? '');
+  const sesiId = () => (pilihSesi.value ? { sesi_id: Number(pilihSesi.value) } : {});
   const teks = h('textarea', { rows: 8, placeholder: 'tingkatan\tno_maktab\tnama\thomeroom\tkelas', spellcheck: 'false' });
   const fail = h('input', { type: 'file', accept: '.csv,.txt,.tsv,text/csv' });
   const hasil = h('div', { 'aria-live': 'polite' });
   fail.addEventListener('change', async () => { if (fail.files[0]) { teks.value = await fail.files[0].text(); pratonton(); } });
+  pilihSesi.addEventListener('change', () => kosongkan(hasil));
   kosongkan(el).append(h('h1', { teks: 'Import Pelajar' }),
     h('div', { kelas: 'kad' },
+      sesiBoleh.length > 1 ? medan('Import ke sesi', pilihSesi) : null,
       h('p', { kelas: 'kecil', teks: `Lajur: ${LAJUR.join(', ')}. Pelajar dipadankan ikut No Maktab, jadi import boleh diulang tanpa pendua.` }),
       medan('Muat naik fail CSV', fail), medan('Atau tampal dari Excel', teks),
       h('button', { kelas: 'btn', type: 'button', onclick: pratonton }, 'Pratonton')),
@@ -33,7 +40,7 @@ export async function paparImport(el) {
     if (baris.length > 1000) { kosongkan(hasil).append(h('div', { kelas: 'mesej ralat', role: 'alert', teks: 'Maksimum 1,000 baris sekali import.' })); return; }
     kosongkan(hasil).append(h('p', { kelas: 'memuat', teks: 'Menyemak...' }));
     try {
-      const d = await api('/api/import/pratonton', { method: 'POST', body: { baris } });
+      const d = await api('/api/import/pratonton', { method: 'POST', body: { baris, ...sesiId() } });
       kosongkan(hasil).append(h('div', { kelas: 'kad' },
         h('h2', { teks: 'Pratonton' }),
         h('p', { teks: `${baris.length} baris dibaca: ${d.baharu} pelajar baharu, ${d.dikemas} dikemas kini. Sesi ${d.sesi.nama}.` }),
@@ -58,7 +65,7 @@ export async function paparImport(el) {
     }
     for (let i = 0; i < unik.length; i += KELOMPOK) {
       try {
-        const d = await api('/api/import/jalan', { method: 'POST', body: { baris: unik.slice(i, i + KELOMPOK) } });
+        const d = await api('/api/import/jalan', { method: 'POST', body: { baris: unik.slice(i, i + KELOMPOK), ...sesiId() } });
         jumlah.baharu += d.baharu; jumlah.dikemas += d.dikemas;
         for (const k of ['ralat_baris', 'pendua', 'dilangkau']) jumlah[k].push(...d[k]);
       } catch (e) {

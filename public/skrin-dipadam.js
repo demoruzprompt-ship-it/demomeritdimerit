@@ -1,12 +1,11 @@
-// S-15 (bahagian Fasa 3): rekod dipadam dengan butang Pulih. Paparan log audit penuh dibina pada Fasa 6.
+// S-15: tab Rekod dipadam dengan butang Pulih.
 import { h, kosongkan, toast, sahkan } from './ui.js';
 import { api } from './api.js';
 import { kotakRalat, mesejRalat, tamatSesi, tarikhPapar } from './bantu.js';
 
 export async function paparDipadam(el) {
   const senaraiEl = h('div');
-  kosongkan(el).append(h('h1', { teks: 'Audit Log' }), h('p', { kelas: 'kecil', teks: 'Paparan log tindakan akan ditambah pada Fasa 6. Tindakan sudah pun direkodkan.' }),
-    h('h2', { teks: 'Rekod dipadam' }), senaraiEl);
+  kosongkan(el).append(senaraiEl);
 
   async function muat() {
     try {

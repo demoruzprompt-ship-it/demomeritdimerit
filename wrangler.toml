@@ -4,11 +4,11 @@ main = "src/worker.js"
 compatibility_date = "2026-10-01"
 
 # Fail statik dalam public/. Worker hanya dijalankan untuk laluan API dan log masuk.
-# Fasa 6 akan menambah "/privasi" di sini.
+# /privasi melalui Worker supaya emel hubungan boleh dimasukkan.
 [assets]
 directory = "./public"
 binding = "ASSETS"
-run_worker_first = ["/api/*", "/auth/*"]
+run_worker_first = ["/api/*", "/auth/*", "/privasi"]
 
 # Bukan rahsia. GOOGLE_CLIENT_SECRET bukan di sini: ia ditampal sebagai Secret di dashboard Cloudflare (Fasa 0.7).
 [vars]

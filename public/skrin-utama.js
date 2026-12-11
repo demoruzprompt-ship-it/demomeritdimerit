@@ -2,6 +2,7 @@
 import { h, kosongkan } from './ui.js';
 import { api } from './api.js';
 import { pilih, kotakRalat, tamatSesi, TINGKATAN, tarikhPapar } from './bantu.js';
+import { butangKeluar } from './tempoh.js';
 
 let tabAktif = 'demerit';
 
@@ -26,7 +27,7 @@ export async function paparUtama(el, { diri }) {
   const hr = pilih([['', 'Semua homeroom'], ...homeroom.map((z) => [String(z.id), `${z.nama} (Ting ${z.tingkatan})`])], '', { 'aria-label': 'Homeroom' });
   const dari = h('input', { type: 'date', 'aria-label': 'Dari tarikh', title: 'Dari tarikh' });
   const hingga = h('input', { type: 'date', 'aria-label': 'Hingga tarikh', title: 'Hingga tarikh' });
-  const senaraiEl = h('div'), kira = h('p', { kelas: 'kecil', role: 'status' });
+  const senaraiEl = h('div'), kira = h('p', { kelas: 'kecil', role: 'status' }), keluar = h('div');
   const lagi = h('button', { kelas: 'btn sekunder', type: 'button', hidden: true, onclick: () => muat(true) }, 'Muat lagi');
   const tab = ['demerit', 'merit'].map((j) => h('button', { kelas: 'tab', type: 'button', role: 'tab', onclick: () => { tabAktif = j; tandaTab(); muat(); } }, j === 'demerit' ? 'Demerit' : 'Merit'));
   const tandaTab = () => tab.forEach((t, i) => t.setAttribute('aria-selected', String(['demerit', 'merit'][i] === tabAktif)));
@@ -43,7 +44,7 @@ export async function paparUtama(el, { diri }) {
     h('div', { kelas: 'grid-ringkas' }, kad('Demerit', ringkas.demerit, 'demerit'), kad('Merit', ringkas.merit, 'merit')),
     h('div', { kelas: 'tabs', role: 'tablist' }, tab),
     h('div', { kelas: 'penapis' }, q, ting, hr, h('label', { kelas: 'tapis-tarikh' }, 'Dari', dari), h('label', { kelas: 'tapis-tarikh' }, 'Hingga', hingga)),
-    kira, senaraiEl, lagi);
+    keluar, kira, senaraiEl, lagi);
 
   const buka = (x) => { location.hash = `#/rekod/${tabAktif}/${x.id}`; };
   const meta = (x) => [tarikhPapar(x.tarikh), 'Ting ' + x.tingkatan, x.homeroom].filter(Boolean).join(' · ');
@@ -52,6 +53,8 @@ export async function paparUtama(el, { diri }) {
     const ini = ++giliran, jenis = tabAktif;
     if (!sambung) bil = 0;
     const p = new URLSearchParams({ q: q.value, tingkatan: ting.value, homeroom: hr.value, dari: dari.value, hingga: hingga.value, lepas: bil });
+    // Export mengikut penapis tarikh, tingkatan dan homeroom (bukan carian nama).
+    kosongkan(keluar).append(butangKeluar('/api/export/rekod?' + new URLSearchParams({ jenis, tingkatan: ting.value, homeroom: hr.value, dari: dari.value, hingga: hingga.value })));
     try {
       const d = await api(`/api/${jenis}?${p}`);
       if (ini !== giliran) return;

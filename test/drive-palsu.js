@@ -25,6 +25,12 @@ export function drivePalsu({ emel = 'drive@contoh.my', skop = 'openid email http
       return Response.json({ id: baru({ ...meta, bait: badan.subarray(mula, akhir) }) });
     }
     if (u.pathname === '/drive/v3/files' && init.method === 'POST') return Response.json({ id: baru(JSON.parse(init.body)) });
+    if (u.pathname === '/drive/v3/files') {
+      const q = u.searchParams.get('q');
+      const induk = q.match(/^'([^']+)' in parents/)[1];
+      const nama = q.match(/name = '([^']+)'/)?.[1];
+      return Response.json({ files: [...fail].filter(([, f]) => f.parents?.includes(induk) && (!nama || f.name === nama)).map(([id, f]) => ({ id, name: f.name })) });
+    }
     const id = u.pathname.split('/').pop();
     const x = fail.get(id);
     if (!x) return Response.json({}, { status: 404 });

@@ -7,7 +7,7 @@ compatibility_date = "2026-10-01"
 [assets]
 directory = "./public"
 binding = "ASSETS"
-run_worker_first = ["/api/*", "/auth/*"]
+run_worker_first = ["/api/*", "/auth/*", "/privasi"]
 
 [vars]
 GOOGLE_CLIENT_ID = "ujian.apps.googleusercontent.com"

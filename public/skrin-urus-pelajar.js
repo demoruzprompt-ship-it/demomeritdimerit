@@ -1,6 +1,7 @@
 // S-09 Urus Pelajar: carian, tambah, edit, tukar homeroom dan kelas, tanda keluar, urus homeroom.
 import { h, kosongkan, ikon, toast, sahkan } from './ui.js';
 import { api } from './api.js';
+import { bukaPadamKekal } from './kekal.js';
 import { medan, pilih, modalBorang, kotakRalat, mesejRalat, tamatSesi, TINGKATAN, tarikhPapar, hariIniMY } from './bantu.js';
 
 export async function paparUrusPelajar(el) {
@@ -23,7 +24,8 @@ export async function paparUrusPelajar(el) {
 
   kosongkan(el).append(
     h('div', { kelas: 'baris atas-skrin' }, h('h1', { teks: 'Urus Pelajar' }),
-      h('div', { kelas: 'baris' }, h('button', { kelas: 'btn sekunder', type: 'button', onclick: urusHomeroom }, 'Homeroom'),
+      h('div', { kelas: 'baris' }, h('button', { kelas: 'btn sekunder', type: 'button', onclick: () => bukaPadamKekal(() => muat()) }, 'Padam kekal'),
+        h('button', { kelas: 'btn sekunder', type: 'button', onclick: urusHomeroom }, 'Homeroom'),
         h('button', { kelas: 'btn', type: 'button', onclick: () => borang(null) }, ikon('tambah'), 'Tambah Pelajar'))),
     h('p', { kelas: 'kecil', teks: `Sesi ${sesi.nama}. Untuk ramai pelajar sekali gus, guna Import Pelajar.` }),
     h('div', { kelas: 'penapis' }, q, fTing, fStatus), kira, senaraiEl, lagi);
@@ -44,7 +46,7 @@ export async function paparUrusPelajar(el) {
   }
 
   const kad = (x) => h('div', { kelas: 'kad baris antara rapat' },
-    h('div', {}, h('h3', { teks: x.nama }),
+    h('div', {}, h('h3', {}, h('a', { href: '#/pelajar/' + x.id, teks: x.nama })),
       h('p', { kelas: 'kecil', teks: [x.no_maktab, x.tingkatan ? 'Ting ' + x.tingkatan : 'Tiada penempatan', x.homeroom, x.kelas && 'Kelas ' + x.kelas].filter(Boolean).join(' · ') }),
       x.status !== 'AKTIF' ? h('p', { kelas: 'kecil' }, h('span', { kelas: 'lencana ralat', teks: x.status }), ' ', [tarikhPapar(x.tarikh_keluar), x.sebab_keluar].filter(Boolean).join(' · ')) : null),
     h('div', { kelas: 'baris' },

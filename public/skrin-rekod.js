@@ -56,7 +56,7 @@ export async function paparButiran(el, jenis, id, { diri }) {
     h('h1', { teks: demerit ? 'Butiran Demerit' : 'Butiran Merit' }),
     h('div', { kelas: 'kad' },
       h('div', { kelas: 'baris antara' },
-        h('div', {}, h('h2', { teks: r.pelajar_nama }), h('p', { kelas: 'kecil', teks: [r.no_maktab, 'Ting ' + r.tingkatan, r.homeroom, r.kelas && 'Kelas ' + r.kelas].filter(Boolean).join(' · ') })),
+        h('div', {}, h('h2', {}, h('a', { href: '#/pelajar/' + r.pelajar_id, teks: r.pelajar_nama })), h('p', { kelas: 'kecil', teks: [r.no_maktab, 'Ting ' + r.tingkatan, r.homeroom, r.kelas && 'Kelas ' + r.kelas].filter(Boolean).join(' · ') })),
         h('p', { kelas: 'jumlah-mata ' + jenis, teks: `${r.jumlah_mata} mata` })),
       demerit ? h('ul', { kelas: 'senarai-item' }, d.item.map((i) => h('li', {}, h('span', { teks: i.nama_snap }), h('span', { kelas: 'lencana', teks: `${i.kategori_snap} · ${i.mata_snap}` })))) : null,
       h('dl', {},

@@ -108,7 +108,32 @@ async function muatNaik(c, token, folder, nama, mime, bait) {
   return (await res.json()).id;
 }
 
+// Senarai fail (yang dicipta sistem) dalam satu folder.
+async function anak(c, token, induk, nama = null) {
+  const kutip = (s) => s.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  const q = `'${kutip(induk)}' in parents and trashed = false` + (nama ? ` and name = '${kutip(nama)}'` : '');
+  const res = await drive(c, token, API + '?' + new URLSearchParams({ q, fields: 'files(id,name)', orderBy: 'name desc', pageSize: '100' }));
+  return (await res.json()).files || [];
+}
+
 export const storan = {
+  // Backup/<tarikh>/<nama>.csv. Fail dengan nama sama pada hari yang sama diganti.
+  async backup(c, tarikh, nama, bait) {
+    const token = await aksesToken(c);
+    const induk = await c.repo.nilaiTetapan('drive_folder_backup');
+    if (!induk) throw new RalatDrive('drive-sambung-semula');
+    const folder = (await anak(c, token, induk, tarikh))[0]?.id ?? (await ciptaFolder(c, token, tarikh, induk));
+    for (const f of await anak(c, token, folder, nama)) await drive(c, token, `${API}/${encodeURIComponent(f.id)}`, { method: 'DELETE' });
+    return muatNaik(c, token, folder, nama, 'text/csv', bait);
+  },
+  // Simpan `simpan` folder backup terkini sahaja.
+  async kemasBackup(c, simpan) {
+    const token = await aksesToken(c);
+    const induk = await c.repo.nilaiTetapan('drive_folder_backup');
+    if (!induk) throw new RalatDrive('drive-sambung-semula');
+    const folder = (await anak(c, token, induk)).filter((f) => /^\d{4}-\d{2}-\d{2}$/.test(f.name)).sort((x, y) => y.name.localeCompare(x.name));
+    for (const f of folder.slice(simpan, simpan + 20)) await drive(c, token, `${API}/${encodeURIComponent(f.id)}`, { method: 'DELETE' });
+  },
   async simpan(c, { sesi, nama, mime, bait }) {
     const token = await aksesToken(c);
     try { return await muatNaik(c, token, await folderSesi(c, token, sesi), nama, mime, bait); }

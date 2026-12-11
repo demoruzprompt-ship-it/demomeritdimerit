@@ -227,3 +227,31 @@ dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
 .halaman-awam { max-width: 720px; padding-bottom: 32px; }
 .halaman-awam li { margin-bottom: 8px; }
 .halaman-awam h2 { margin-top: 16px; }
+
+/* ---- Fasa 5 dan 6: analisis, profil, panduan ---- */
+.grid-ringkas.tiga { grid-template-columns: repeat(3, 1fr); }
+.grid-ringkas.tiga .angka { font-size: 22px; }
+.tiada-cetak > .btn { margin-bottom: 12px; }
+.baris-carta { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; width: 100%; padding: 12px 0; text-align: left; background: none; border: 0; border-top: 1px solid var(--sempadan); font: inherit; color: var(--teks); cursor: pointer; }
+.baris-carta > :nth-child(n+3) { grid-column: 1 / -1; }
+.baris-carta.teratas .nama-carta, .baris-carta.teratas .nilai-carta { font-weight: 800; }
+.bar-carta { width: 100%; height: 10px; fill: var(--biru); }
+.baris-carta.teratas .bar-carta { fill: var(--navy); }
+summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.langkah li { margin-bottom: 8px; }
+h3 a, h2 a { text-underline-offset: 3px; }
+
+/* ---- cetak ---- */
+@media print {
+  .atas, .sisi, .bar-bawah, .bar-luar, .bekas-toast, .tiada-cetak, .penapis, .tabs, .btn { display: none !important; }
+  body { background: #fff; }
+  .badan { display: block; }
+  .kandungan { max-width: none; padding: 0; }
+  .kad { box-shadow: none; padding: 0; break-inside: avoid; }
+  .jadual-bekas { overflow: visible; }
+  .senarai-kad { display: none; }
+  .senarai-jadual { display: block; }
+  thead { display: table-header-group; }
+  th, td { white-space: normal; }
+  .bar-carta { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

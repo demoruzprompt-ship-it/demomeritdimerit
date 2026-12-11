@@ -113,7 +113,7 @@ test('Semakan Setup: hanya Admin; semua hijau selepas seed; amaran jika seed ata
   const d = await (await dengan(repo, c, '/api/setup/status')).json();
   assert.equal(d.hijau, true);
   const status = Object.fromEntries(d.semakan.map((s) => [s.id, s.status]));
-  assert.deepEqual(status, { skema: 'ok', kesalahan: 'ok', merit: 'ok', admin: 'ok', oauth: 'ok', drive: 'amaran', backup: 'menunggu' });
+  assert.deepEqual(status, { skema: 'ok', kesalahan: 'ok', merit: 'ok', admin: 'ok', oauth: 'ok', drive: 'amaran', backup: 'amaran' });
   assert.match(d.semakan.find((s) => s.id === 'kesalahan').nota, /27/);
   // bukan Admin
   await repo.ciptaPengguna({ emel: 'w@contoh.my', nama: 'W', role: 'KEYIN' }, 't');

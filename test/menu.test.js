@@ -34,6 +34,6 @@ test('bar bawah mobile hanya mengandungi skrin yang semua role boleh buka', () =
   for (const b of BAR_BAWAH) for (const r of Object.keys(IKUT_AFD)) assert.ok(boleh(cariSkrin(b), r), `${b} untuk ${r}`);
 });
 
-test('hanya skrin Fasa 5 dan Panduan yang belum dibina', () => {
-  assert.deepEqual(SKRIN.filter((s) => !SIAP.includes(s.id)).map((s) => s.id).sort(), ['analisis', 'homeroom', 'panduan', 'pelajar']);
+test('semua skrin sudah dibina', () => {
+  assert.deepEqual(SKRIN.filter((s) => !SIAP.includes(s.id)), []);
 });

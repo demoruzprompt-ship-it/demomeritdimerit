@@ -1,7 +1,8 @@
-// S-14 Drive dan Backup: sambungan Google Drive dan Semakan Setup. Backup ditambah pada Fasa 6.
+// S-14 Drive dan Backup: sambungan Google Drive, backup, tetapan privasi dan Semakan Setup.
 import { h, kosongkan, toast, sahkan } from './ui.js';
 import { api, RalatApi } from './api.js';
 import { mesejRalat, tamatSesi, tarikhPapar } from './bantu.js';
+import { kadBackup, kadPrivasi } from './backup.js';
 
 const LABEL = { ok: 'Sedia', ralat: 'Perlu dibaiki', amaran: 'Amaran', menunggu: 'Belum' };
 // Hasil sambungan yang dibawa balik oleh /auth/drive/callback (?drive=...).
@@ -20,8 +21,8 @@ export async function paparSetup(el) {
   const hasil = new URLSearchParams(location.search).get('drive');
   if (hasil) history.replaceState(null, '', location.pathname + location.hash);
   kosongkan(el).append(h('p', { kelas: 'memuat', teks: 'Memuatkan semakan setup...' }));
-  let d, drive;
-  try { [d, drive] = await Promise.all([api('/api/setup/status'), api('/api/drive/status')]); } catch (e) {
+  let d, drive, tetapan;
+  try { [d, drive, tetapan] = await Promise.all([api('/api/setup/status'), api('/api/drive/status'), api('/api/tetapan')]); } catch (e) {
     kosongkan(el).append(h('div', { kelas: 'mesej ralat', teks: e instanceof RalatApi && e.status === 403 ? 'Anda tiada kebenaran untuk halaman ini.' : 'Tidak dapat memuatkan semakan setup.' }));
     return;
   }
@@ -50,6 +51,8 @@ export async function paparSetup(el) {
     h('h1', { teks: 'Drive dan Backup' }),
     hasil && HASIL[hasil] ? h('div', { kelas: 'mesej ' + (hasil === 'ok' ? 'ok' : 'ralat'), role: 'status', teks: HASIL[hasil] }) : '',
     kadDrive,
+    kadBackup({ drive, tetapan, segar: () => paparSetup(el) }),
+    kadPrivasi({ tetapan }),
     h('section', { kelas: 'kad', 'aria-labelledby': 'tajuk-semakan' },
       h('div', { kelas: 'baris' }, h('h2', { id: 'tajuk-semakan', teks: 'Semakan Setup' }),
         h('span', { kelas: 'lencana ' + (d.hijau ? 'ok' : 'ralat'), teks: d.hijau ? 'Tiada ralat' : 'Ada perkara perlu dibaiki' })),

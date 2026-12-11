@@ -4,6 +4,8 @@
 import { repoPelajar } from './repo-pelajar.js';
 import { repoRekod } from './repo-rekod.js';
 import { repoGambar } from './repo-gambar.js';
+import { repoLaporan } from './repo-laporan.js';
+import { repoUrus } from './repo-urus.js';
 
 const KOLUM_PENGGUNA = ['nama', 'role', 'aktif', 'hari_sesi'];
 const SQL_AUDIT = 'INSERT INTO log_audit (masa, pengguna_id, pengguna_emel, tindakan, sasaran_jenis, sasaran_id, butiran) VALUES (?, ?, ?, ?, ?, ?, ?)';
@@ -18,6 +20,8 @@ export function repoD1(db) {
     ...repoPelajar(db, alat),
     ...repoRekod(db, alat),
     ...repoGambar(db, alat),
+    ...repoLaporan(db, alat),
+    ...repoUrus(db, alat),
 
     // ---- pengguna ----
     penggunaDariEmel: (emel) => satu('SELECT * FROM pengguna WHERE emel = ?', emel),

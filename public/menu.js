@@ -21,8 +21,8 @@ export const SKRIN = [
   { id: 'panduan', s: 'S-16', label: 'Panduan', ikon: 'panduan', role: ['ADMIN', 'KEYIN_PADAM'], fasa: 6, kumpulan: 'utama', huraian: 'Tutorial ringkas langkah demi langkah.' },
 ];
 
-// Skrin yang sudah dibina (selebihnya memaparkan "Akan datang"). S-15 setakat ini hanya Rekod Dipadam.
-export const SIAP = ['utama', 'rekod-demerit', 'rekod-merit', 'urus-pelajar', 'import', 'sesi', 'tetapan-senarai', 'pengguna', 'drive', 'audit'];
+// Skrin yang sudah dibina (selebihnya memaparkan "Akan datang").
+export const SIAP = SKRIN.map((s) => s.id);
 
 export const boleh = (skrin, role) => skrin.role.includes(role);
 export const menuUntuk = (role) => SKRIN.filter((s) => boleh(s, role));

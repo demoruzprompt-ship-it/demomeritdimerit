@@ -88,9 +88,14 @@ export async function pelajarApi(c) {
     if (!sesi) return tidakDijumpai();
     if (sesi.status === 'AKTIF') return json({ sesi });
     if (sesi.status !== 'RANCANG') return ralat('sesi-ditutup', 409);
-    // Menukar sesi aktif (tutup yang lama) dibina bersama naik tingkatan dalam Fasa 6.
-    if (await repo.sesiAktif()) return ralat('sudah-ada-sesi-aktif', 409);
-    await repo.aktifkanSesi(sesi.id, auditBaru(c, a.pengguna, 'SESI_AKTIF', { jenis: 'sesi', id: sesi.id, detail: { nama: sesi.nama } }));
+    // Menukar sesi aktif menutup yang lama (baca sahaja), jadi perlu disahkan dengan tutup_lama.
+    const lama = await repo.sesiAktif();
+    const au = auditBaru(c, a.pengguna, 'SESI_AKTIF', { jenis: 'sesi', id: sesi.id, detail: { nama: sesi.nama, ...(lama ? { ditutup: lama.nama } : {}) } });
+    if (lama) {
+      const badan = (req.headers.get('content-type') || '').includes('application/json') ? await req.json().catch(() => null) : null;
+      if (badan?.tutup_lama !== true) return ralat('sudah-ada-sesi-aktif', 409);
+      await repo.tukarSesi(lama.id, sesi.id, au);
+    } else await repo.aktifkanSesi(sesi.id, au);
     return json({ sesi: await repo.sesiDariId(sesi.id) });
   }
 
@@ -210,9 +215,11 @@ export async function pelajarApi(c) {
     const a = await perlu(c, ADMIN);
     if (a.res) return a.res;
     if (kaedah !== 'POST') return kaedahSalah();
-    const sesi = await repo.sesiAktif();
-    if (!sesi) return ralat('tiada-sesi-aktif', 409);
     const { b, res } = await bacaBadan(req); if (res) return res;
+    // Lalai: sesi aktif. sesi_id membolehkan import ke sesi yang dirancang sebelum diaktifkan.
+    const sesi = b.sesi_id ? await repo.sesiDariId(idDari(b.sesi_id) ?? 0) : await repo.sesiAktif();
+    if (!sesi) return ralat('tiada-sesi-aktif', 409);
+    if (sesi.status === 'TUTUP') return ralat('sesi-ditutup', 409);
     const jalan = p.endsWith('/jalan');
     if (!Array.isArray(b.baris) || !b.baris.length) return ralat('tiada-baris');
     if (b.baris.length > (jalan ? HAD_IMPORT : HAD_PRATONTON)) return ralat('terlalu-banyak-baris', 413);
